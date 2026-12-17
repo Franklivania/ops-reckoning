@@ -1,0 +1,220 @@
+---
+/**
+ * Opens a volume as a real book: cover, opening pages, then an invitation.
+ * Pages are plain markup here; scripts/book-reader.ts binds them into leaves.
+ */
+import { Image } from 'astro:assets';
+import ScribbleButton from '../ui/scribble-button.astro';
+import logo from '../../assets/comic/logo-ops.webp';
+import type { Volume } from '../../data/comic';
+
+interface Props {
+  volume: Volume;
+}
+const { volume: v } = Astro.props;
+const opens = Boolean(import.meta.env.PUBLIC_READ_URL || import.meta.env.PUBLIC_DOWNLOAD_URL);
+const sizes = '(max-width: 760px) 92vw, 46vw';
+---
+
+<dialog class="reader" id={`reader-${v.id}`} aria-label={`${v.name}: ${v.title}`}>
+  <div class="reader__bar">
+    <p class="reader__name">{v.name}</p>
+    <ScribbleButton size="small" tone="paper" sfx="THUD!" seed={31} data-reader-close="">Close</ScribbleButton>
+  </div>
+
+  <div class="reader__stage">
+    <div class="reader__book">
+      <div class="reader__page" data-page>
+        <Image src={v.cover} alt={`Cover of Ops Reckoning ${v.name}`} widths={[600, 1000]} sizes={sizes} />
+      </div>
+      {
+        v.pages.map((p) => (
+          <div class:list={['reader__page', !p.art && 'reader__page--inside']} data-page data-inside={p.art ? undefined : ''}>
+            {p.art ? <Image src={p.art} alt={p.alt} widths={[600, 1000]} sizes={sizes} /> : <Image src={logo} alt="" width={216} />}
+          </div>
+        ))
+      }
+      <div class="reader__page reader__page--end" data-page>
+        <p class="reader__end-title">And that’s where it gets loud.</p>
+        <p>{opens ? 'The rest is yours. We just need a name.' : 'Leave your name and we’ll tell you when the rest is out.'}</p>
+        <ScribbleButton href="#sign" sfx="KPAM!!!" seed={33} data-reader-close="">Get the books</ScribbleButton>
+      </div>
+    </div>
+  </div>
+
+  <div class="reader__controls">
+    <ScribbleButton size="small" tone="paper" sfx="FWIP!" seed={34} data-reader-back="">Back</ScribbleButton>
+    <p class="reader__place" data-reader-place aria-live="polite"></p>
+    <ScribbleButton size="small" tone="ochre" sfx="FWIP!" seed={35} data-reader-next="">Next</ScribbleButton>
+  </div>
+</dialog>
+
+<style is:global>
+  .reader {
+    --page-ratio: 0.7135;
+    --page-h: min(calc(100svh - 11.5rem), calc(46vw / var(--page-ratio)));
+    --page-w: calc(var(--page-h) * var(--page-ratio));
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: var(--paper);
+    background: var(--night) repeating-linear-gradient(-52deg, transparent 0 7px, rgb(255 255 255 / 0.055) 7px 8.5px);
+    overflow: hidden;
+    --color-focus-ring: var(--paper);
+  }
+  .reader[open] {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+  }
+  .reader::backdrop {
+    background: var(--ink);
+  }
+  .reader__bar,
+  .reader__controls {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem var(--page-gutter) 0.6rem;
+  }
+  .reader__controls {
+    justify-content: center;
+    gap: 2rem;
+    padding-block: 0.6rem 1.3rem;
+  }
+  .reader__name {
+    font-family: var(--font-shout);
+    font-size: var(--text-2xl);
+    line-height: 1;
+  }
+  .reader__place {
+    min-width: 7.5em;
+    text-align: center;
+  }
+  .reader__stage {
+    display: grid;
+    place-items: center;
+    min-height: 0;
+    touch-action: pan-y pinch-zoom;
+  }
+  .reader__book {
+    position: relative;
+    width: calc(var(--page-w) * 2);
+    height: var(--page-h);
+    perspective: 2600px;
+    cursor: pointer;
+    will-change: transform;
+  }
+  .reader__leaf {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 50%;
+    height: 100%;
+    transform-origin: left center;
+    transform-style: preserve-3d;
+  }
+  .reader__page {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: var(--paper);
+    border: var(--stroke) solid var(--ink);
+    border-radius: 2px 5px 5px 2px;
+    backface-visibility: hidden;
+    user-select: none;
+  }
+  .reader__leaf .reader__page + .reader__page,
+  .reader__page--back {
+    transform: rotateY(180deg);
+    border-radius: 5px 2px 2px 5px;
+  }
+  .reader__page img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    -webkit-user-drag: none;
+    pointer-events: none;
+  }
+  /* Flat shade near the spine, like the gutter of a bound page */
+  .reader__page::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgb(17 16 19 / 0.3), transparent 9%);
+    pointer-events: none;
+  }
+  .reader__leaf .reader__page + .reader__page::after {
+    background: linear-gradient(270deg, rgb(17 16 19 / 0.3), transparent 9%);
+  }
+  .reader__page--inside {
+    display: grid;
+    place-items: center;
+    background: var(--ink);
+  }
+  .reader__page--inside img {
+    width: 30%;
+    height: auto;
+    filter: invert(1);
+  }
+  .reader__page--end {
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: 1rem;
+    padding: 12%;
+    background: var(--lilac);
+    color: var(--ink);
+    cursor: default;
+    font-size: clamp(1rem, 2.4svh, 1.35rem);
+    --color-focus-ring: var(--ink);
+  }
+  .reader__end-title {
+    font-family: var(--font-shout);
+    font-size: clamp(1.7rem, 6svh, 3.6rem);
+    line-height: 1.05;
+  }
+  .reader__edge {
+    position: absolute;
+    top: 0.5%;
+    width: calc(50% + 8px);
+    height: 100%;
+    border: var(--stroke) solid var(--ink);
+    border-radius: 4px;
+    background: repeating-linear-gradient(90deg, var(--paper) 0 2px, #8d8890 2px 3px);
+  }
+  .reader__edge--right {
+    left: 50%;
+  }
+  .reader__edge--left {
+    right: 50%;
+    opacity: 0;
+  }
+  @media (max-width: 760px), (max-aspect-ratio: 1/1) {
+    .reader {
+      --page-h: min(calc(100svh - 12rem), calc(88vw / var(--page-ratio)));
+    }
+    .reader__book {
+      width: var(--page-w);
+    }
+    .reader__leaf {
+      left: 0;
+      width: 100%;
+    }
+    .reader__edge--right {
+      left: 0;
+      width: calc(100% + 7px);
+    }
+    .reader__edge--left {
+      display: none;
+    }
+    .reader__controls {
+      gap: 1.2rem;
+    }
+  }
+</style>

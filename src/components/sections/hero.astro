@@ -1,0 +1,197 @@
+---
+import { Image } from 'astro:assets';
+import InkPanel from '../ui/ink-panel.astro';
+import ScribbleButton from '../ui/scribble-button.astro';
+import SoundWord from '../ui/sound-word.astro';
+import { speedLines } from '../../lib/scribble';
+import { hero } from '../../data/comic';
+---
+
+<section class="hero" id="top">
+  <div class="hero__frame">
+    <InkPanel points="0,0 100,0 100,94 0,100" fill="var(--lilac)" />
+    <svg class="hero__lines" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <path d={speedLines(4, 1130, 430, 130, 330, 1700)}></path>
+    </svg>
+
+    <div class="hero__copy">
+      <h1 class="hero__title">
+        <span class="hero__ops">OPS</span>
+        <span class="hero__reckoning">RECKONING</span>
+      </h1>
+      <p class="hero__shout">“This is not a drill, boys.”</p>
+      <p class="hero__text">A two-volume comic about the morning the sky fell in, and the people who ran towards it.</p>
+      <div class="hero__actions">
+        <ScribbleButton href="#sign" sfx="VROM-BOM!!!" seed={2}>Get the books</ScribbleButton>
+        <ScribbleButton href="#books" tone="paper" sfx="FWIP!" seed={5}>Look inside</ScribbleButton>
+      </div>
+    </div>
+
+    <div class="hero__figure">
+      <SoundWord word="KABOOM!!!" class="hero__kaboom" />
+      <div class="hero__sergeant">
+        <Image
+          src={hero.art}
+          alt="A soldier in a white helmet leaps out of an explosion, hand reaching towards you"
+          widths={[560, 860, 1180]}
+          sizes="(max-width: 860px) 92vw, 54vw"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </div>
+    </div>
+    <!-- On phones the frame's lower edge passes in front of the figure -->
+    <svg class="hero__lip" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <polygon points="-4,100.2 104,93.75 104,104 -4,104"></polygon>
+      <line x1="0" y1="100" x2="100" y2="94" vector-effect="non-scaling-stroke"></line>
+    </svg>
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding: 0.8rem 0.8rem 0;
+    overflow-x: clip;
+  }
+  .hero__frame {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
+    min-height: max(37rem, calc(100svh - 1.6rem));
+  }
+  .hero__lines {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    fill: var(--lilac-deep);
+    clip-path: polygon(3px 3px, calc(100% - 3px) 3px, calc(100% - 3px) calc(94% - 3px), 3px calc(100% - 3px));
+  }
+  .hero__lip {
+    display: none;
+  }
+  .hero__copy {
+    position: relative;
+    z-index: 2;
+    align-self: center;
+    padding: 6.5rem 0 8rem calc(var(--page-gutter) + 0.5rem);
+  }
+  .hero__title {
+    --size: min(19.5vw, 41svh);
+    font-family: var(--font-title);
+    font-size: var(--size);
+    line-height: 0.76;
+    color: var(--paper);
+    -webkit-text-stroke: 0.045em var(--ink);
+    paint-order: stroke fill;
+    white-space: nowrap;
+  }
+  .hero__title span {
+    display: block;
+  }
+  .hero__ops {
+    filter: drop-shadow(0.03em 0.045em 0 var(--ink));
+  }
+  .hero__reckoning {
+    margin-top: 0.36em;
+    font-size: 0.3273em;
+    -webkit-text-stroke-width: 0.11em;
+    filter: drop-shadow(0.05em 0.08em 0 var(--ink));
+  }
+  .hero__shout {
+    margin-top: 1.5rem;
+    font-family: var(--font-shout);
+    font-size: var(--text-2xl);
+    line-height: 1.1;
+  }
+  .hero__text {
+    max-width: 27em;
+    margin-top: 0.7rem;
+    font-size: var(--text-lg);
+    line-height: 1.35;
+  }
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.4rem 1.6rem;
+    margin-top: 1.9rem;
+  }
+  .hero__figure {
+    position: relative;
+    z-index: 1;
+  }
+  .hero__sergeant {
+    position: absolute;
+    right: -2%;
+    bottom: -3%;
+    width: min(54vw, 82svh);
+    min-width: 34rem;
+    will-change: transform;
+  }
+  .hero__sergeant img {
+    width: 100%;
+    height: auto;
+  }
+  .hero__figure :global(.hero__kaboom) {
+    z-index: 1;
+    right: 2%;
+    bottom: 12%;
+    font-size: clamp(2.6rem, 4.6vw, 5rem);
+    rotate: -14deg;
+  }
+  .hero__figure .hero__sergeant {
+    z-index: 0;
+  }
+  @media (max-width: 860px) {
+    .hero__frame {
+      grid-template-columns: 1fr;
+      min-height: 0;
+    }
+    .hero__copy {
+      padding: 6.6rem 1.1rem 0;
+    }
+    .hero__title {
+      --size: min(40vw, 20rem);
+    }
+    .hero__figure {
+      height: 108vw;
+      margin-top: 1rem;
+    }
+    .hero__sergeant {
+      right: 50%;
+      bottom: auto;
+      top: 0;
+      width: 96vw;
+      min-width: 0;
+      translate: 50% 0;
+      /* Let the frame's bottom edge cut the figure off */
+      height: 116vw;
+      overflow: hidden;
+    }
+    .hero__lip {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: block;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      overflow: visible;
+      fill: var(--paper);
+      stroke: var(--ink);
+      stroke-width: 5;
+      pointer-events: none;
+    }
+    .hero__lip polygon {
+      stroke: none;
+    }
+    .hero__figure :global(.hero__kaboom) {
+      right: 4%;
+      bottom: 16%;
+      font-size: 10.5vw;
+    }
+  }
+</style>

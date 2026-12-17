@@ -1,0 +1,253 @@
+---
+import { Image } from 'astro:assets';
+import { cast } from '../../data/comic';
+---
+
+<section class="cast" id="cast" aria-labelledby="cast-title">
+  <h2 class="cast__title" id="cast-title" data-reveal>Pick someone to worry about.</h2>
+  <ul class="cast__lineup" data-cast>
+    {
+      cast.map((c, i) => (
+        <li class:list={['cast__card', `cast__card--${c.id}`, i === 0 && 'cast__card--open']}>
+          <button class="cast__button" type="button" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`cast-${c.id}`} data-sfx={c.sfx}>
+            <span class="cast__art" data-fit={c.fit}>
+              <Image
+                src={c.art}
+                alt=""
+                widths={[420, 800]}
+                sizes="(max-width: 860px) 90vw, 34vw"
+                style={c.focus ? `object-position:${c.focus}` : undefined}
+              />
+              {c.id === 'subject' && <span class="cast__censor">Classified</span>}
+            </span>
+            <span class="cast__name">{c.name}</span>
+          </button>
+          <div class="cast__info" id={`cast-${c.id}`}>
+            <p class="cast__line">{c.line}</p>
+            <p class="cast__seen">{c.seen}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .cast {
+    position: relative;
+    padding: clamp(4.5rem, 8vw, 7.5rem) 0 clamp(4rem, 7vw, 6.5rem);
+    overflow-x: clip;
+  }
+  .cast__title {
+    max-width: 10em;
+    padding-inline: calc(var(--page-gutter) + 0.8rem);
+    font-size: var(--text-3xl);
+  }
+  .cast__lineup {
+    display: flex;
+    gap: 0.75rem;
+    height: clamp(30rem, 78svh, 47rem);
+    margin: clamp(2rem, 4vw, 3.5rem) 0 0;
+    padding: 0 4.5rem;
+    list-style: none;
+  }
+  /* Frames lean; what is inside them stands straight */
+  .cast__card {
+    --fill: var(--teal);
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    border: var(--stroke-heavy) solid var(--ink);
+    background: var(--fill);
+    color: var(--paper);
+    transform: skewX(-6deg);
+    transition: flex-grow 0.55s var(--ease-enter);
+  }
+  .cast__card--open {
+    flex-grow: 4.2;
+  }
+  .cast__card--sergeant { --fill: var(--ochre); }
+  .cast__card--coat { --fill: #20131a; }
+  .cast__card--them { --fill: var(--red); }
+  .cast__card--first-wave { --fill: var(--sand); }
+  .cast__card--hood { --fill: #17160e; }
+  .cast__card--subject { --fill: var(--pod); }
+
+  .cast__button {
+    position: absolute;
+    inset: 0 -4rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    transform: skewX(6deg);
+    font: inherit;
+  }
+  .cast__button:focus-visible {
+    outline: none;
+  }
+  .cast__card:has(.cast__button:focus-visible) {
+    outline: 4px solid var(--red);
+    outline-offset: 4px;
+  }
+  .cast__art {
+    position: absolute;
+    inset: 0;
+    display: block;
+  }
+  .cast__art img {
+    position: absolute;
+    left: 50%;
+    max-width: none;
+    translate: -50% 0;
+    transition: scale 0.6s var(--ease-enter);
+  }
+  .cast__art[data-fit='stand'] img {
+    top: 5%;
+    width: auto;
+    height: 106%;
+  }
+  .cast__card--them .cast__art img {
+    top: 7%;
+    height: 80%;
+  }
+  .cast__card--coat .cast__art img,
+  .cast__card--hood .cast__art img {
+    top: 3%;
+    height: 128%;
+  }
+  .cast__card--hood .cast__art img {
+    left: 46%;
+    /* The cover art is cropped here, so let it sink into the dark */
+    mask-image: linear-gradient(90deg, transparent 2%, #000 34%, #000 80%, transparent);
+  }
+  .cast__art[data-fit='fill'] img {
+    top: 0;
+    width: max(100%, 24rem);
+    height: 100%;
+    object-fit: cover;
+  }
+  .cast__card:not(.cast__card--open) .cast__art img {
+    filter: grayscale(1) contrast(1.1);
+  }
+  .cast__card--open .cast__art img {
+    scale: 1.04;
+  }
+  .cast__censor {
+    position: absolute;
+    top: 25%;
+    left: 50%;
+    padding: 0.2em 0.9em;
+    translate: -50% 0;
+    rotate: -3deg;
+    background: var(--ink);
+    color: var(--paper);
+    font-weight: var(--font-weight-bold);
+    font-size: 1.15rem;
+  }
+  .cast__name {
+    position: absolute;
+    bottom: 1.4rem;
+    left: 5.6rem;
+    font-family: var(--font-shout);
+    font-size: clamp(1.5rem, 2vw, 2.1rem);
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--paper);
+    -webkit-text-stroke: 0.26em var(--ink);
+    paint-order: stroke fill;
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+  }
+  .cast__card--open .cast__name {
+    bottom: 9rem;
+    font-size: clamp(2.4rem, 4.4vw, 4.4rem);
+    writing-mode: horizontal-tb;
+    rotate: -3deg;
+  }
+  .cast__info {
+    position: absolute;
+    left: 2.6rem;
+    bottom: 1.5rem;
+    width: min(21rem, calc(100% - 5rem));
+    padding: 0.75rem 1rem 0.8rem;
+    border: var(--stroke) solid var(--ink);
+    background: var(--paper);
+    color: var(--ink);
+    transform: skewX(6deg);
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .cast__card--open .cast__info {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity var(--duration-normal) 0.25s;
+  }
+  .cast__line {
+    font-weight: var(--font-weight-bold);
+    line-height: 1.25;
+  }
+  .cast__seen {
+    font-size: 1rem;
+  }
+  @media (max-width: 860px) {
+    .cast__lineup {
+      flex-direction: column;
+      height: 62rem;
+      padding: 0 0.8rem;
+    }
+    .cast__card {
+      transform: none;
+    }
+    .cast__card--open {
+      flex-grow: 5.4;
+    }
+    .cast__button,
+    .cast__info {
+      transform: none;
+    }
+    .cast__button {
+      inset: 0;
+    }
+    .cast__card:not(.cast__card--open) .cast__art img {
+      top: 0;
+      left: 74%;
+      width: 58%;
+      height: 24rem;
+      object-fit: cover;
+      object-position: 50% 8%;
+    }
+    .cast__card:not(.cast__card--open) .cast__art[data-fit='fill'] img {
+      left: 50%;
+      width: 100%;
+      height: 100%;
+      object-position: 50% 14%;
+    }
+    .cast__card--subject:not(.cast__card--open) .cast__art[data-fit='fill'] img {
+      object-position: 50% 33%;
+    }
+    .cast__card:not(.cast__card--open) .cast__censor {
+      display: none;
+    }
+    .cast__card--sergeant:not(.cast__card--open) .cast__art img { top: -4.5rem; }
+    .cast__name {
+      left: 1.1rem;
+      bottom: 50%;
+      translate: 0 50%;
+      font-size: 1.7rem;
+      writing-mode: horizontal-tb;
+      rotate: none;
+    }
+    .cast__card--open .cast__name {
+      bottom: 7.6rem;
+      translate: none;
+    }
+    .cast__info {
+      left: 1rem;
+      bottom: 1rem;
+      width: calc(100% - 2rem);
+    }
+  }
+</style>

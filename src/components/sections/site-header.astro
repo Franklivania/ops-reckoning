@@ -1,0 +1,41 @@
+---
+import { Image } from 'astro:assets';
+import ScribbleButton from '../ui/scribble-button.astro';
+import logo from '../../assets/comic/logo-ops.webp';
+---
+
+<header class="site-header">
+  <a class="site-header__mark" href="#top" aria-label="Ops Reckoning, back to the top">
+    <Image src={logo} alt="" height={96} loading="eager" />
+  </a>
+  <ScribbleButton href="#sign" size="small" tone="paper" sfx="KPAM!!!" seed={7}>Get the books</ScribbleButton>
+</header>
+
+<style>
+  .site-header {
+    position: fixed;
+    z-index: var(--layer-header);
+    inset: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.6rem calc(var(--page-gutter) + 0.5rem);
+    pointer-events: none;
+  }
+  .site-header > * {
+    pointer-events: auto;
+  }
+  .site-header__mark {
+    display: grid;
+    place-items: center;
+    width: 3.4rem;
+    height: 3.4rem;
+    border: var(--stroke) solid var(--ink);
+    border-radius: var(--edge-wobble);
+    background: var(--paper);
+  }
+  .site-header__mark img {
+    width: auto;
+    height: 2rem;
+  }
+</style>

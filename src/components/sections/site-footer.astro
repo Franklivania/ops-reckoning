@@ -1,0 +1,37 @@
+---
+import { Image } from 'astro:assets';
+import ops from '../../assets/comic/logo-ops.webp';
+import dojo from '../../assets/comic/logo-dojo.webp';
+import designinja from '../../assets/comic/logo-designinja.webp';
+import { links } from '../../data/comic';
+---
+
+<footer class="site-footer">
+  <div class="site-footer__logos">
+    <Image src={ops} alt="Ops Reckoning" height={100} />
+    <Image src={dojo} alt="Dojo Labs" height={100} />
+    <Image src={designinja} alt="Designinja" height={100} />
+  </div>
+  <p>Website in collaboration with <a href={links.vania} rel="noopener">Vania Corp</a></p>
+  <p><a href={links.x} rel="noopener">Follow @opsreckoning on X</a></p>
+</footer>
+
+<style>
+  .site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem 2.5rem;
+    padding: 2rem calc(var(--page-gutter) + 0.5rem);
+  }
+  .site-footer__logos {
+    display: flex;
+    align-items: center;
+    gap: 1.7rem;
+  }
+  .site-footer__logos img {
+    width: auto;
+    height: 2.5rem;
+  }
+</style>

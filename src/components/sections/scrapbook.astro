@@ -1,0 +1,180 @@
+---
+import { Image } from 'astro:assets';
+import InkPanel from '../ui/ink-panel.astro';
+import Scribble from '../ui/scribble.astro';
+import clouds from '../../assets/comic/cloud-low.webp';
+import { snippets } from '../../data/comic';
+---
+
+<section class="scrapbook" id="scrapbook" aria-labelledby="scrapbook-title">
+  <InkPanel points="0,0 100,2 100,100 0,98" fill="var(--night)" />
+  <div class="scrapbook__sky" aria-hidden="true">
+    <Image class="scrapbook__clouds" src={clouds} alt="" widths={[800, 1600]} sizes="100vw" />
+  </div>
+
+  <h2 class="scrapbook__title" id="scrapbook-title" data-reveal>Things we found in the rubble.</h2>
+  <p class="scrapbook__hint" data-reveal>Pick them up. Move them about. Nobody’s coming to tidy.</p>
+
+  <ul class="scrapbook__board" data-scrapbook>
+    {
+      snippets.map((s, i) => (
+        <li class="snippet" style={`--x:${s.x}%;--y:${s.y}%;--w:${s.w}%;--turn:${s.turn}deg`} data-snippet>
+          <button class:list={['snippet__paper', s.caption && 'snippet__paper--captioned', s.tape === 'none' && 'snippet__paper--bare']} type="button" data-sfx={s.sfx} aria-label={`${s.alt}. Pick up`}>
+            {s.tape !== 'none' && <Scribble class="snippet__shadow" seed={40 + i} strokes={44} slant={5} />}
+            <span class="snippet__sheet">
+              <Image src={s.art} alt="" widths={[360, 720]} sizes="(max-width: 860px) 60vw, 33vw" />
+              {s.caption && <span class="snippet__caption">{s.caption}</span>}
+            </span>
+            {s.tape !== 'none' && <span class={`snippet__tape snippet__tape--${s.tape}`} />}
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .scrapbook {
+    position: relative;
+    isolation: isolate;
+    margin: 0 0.8rem;
+    padding: clamp(5rem, 9vw, 8rem) var(--page-gutter) clamp(9rem, 17vw, 17rem);
+    color: var(--paper);
+    --color-focus-ring: var(--paper);
+  }
+  /* Cut to the same slant as the panel behind it */
+  .scrapbook__sky {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    clip-path: polygon(3px 3px, calc(100% - 3px) calc(2% + 3px), calc(100% - 3px) calc(100% - 3px), 3px calc(98% - 3px));
+    background: repeating-linear-gradient(-52deg, transparent 0 7px, rgb(255 255 255 / 0.06) 7px 8.5px);
+  }
+  .scrapbook__clouds {
+    position: absolute;
+    left: -8%;
+    bottom: 0;
+    width: 116%;
+    max-width: none;
+    height: auto;
+  }
+  .scrapbook__title {
+    max-width: 10em;
+    font-size: var(--text-3xl);
+  }
+  .scrapbook__hint {
+    margin-top: 1rem;
+    font-size: var(--text-lg);
+  }
+  .scrapbook__board {
+    position: relative;
+    height: min(86vw, 82rem);
+    margin: clamp(2rem, 4vw, 3.5rem) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .snippet {
+    position: absolute;
+    top: var(--y);
+    left: var(--x);
+    width: var(--w);
+  }
+  .snippet__paper {
+    --scribble-color: #0b0a0f;
+    position: relative;
+    isolation: isolate;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    rotate: var(--turn);
+    cursor: grab;
+    transition: rotate var(--duration-slow) var(--ease-enter), scale var(--duration-slow) var(--ease-enter);
+  }
+  .snippet__paper:active {
+    cursor: grabbing;
+  }
+  .snippet :global(.snippet__shadow) {
+    z-index: -1;
+    top: 12px;
+    left: 12px;
+    width: 100%;
+    height: 100%;
+    --scribble-width: 3;
+  }
+  .snippet__sheet {
+    display: block;
+    padding: 0.55rem;
+    border: var(--stroke) solid var(--ink);
+    background: var(--paper);
+  }
+  .snippet__sheet img {
+    width: 100%;
+    height: auto;
+    -webkit-user-drag: none;
+    pointer-events: none;
+  }
+  .snippet__paper--bare .snippet__sheet {
+    padding: 0;
+    border: 0;
+    background: none;
+    filter: drop-shadow(5px 6px 0 #0b0a0f);
+  }
+  .snippet__caption {
+    display: block;
+    padding: 0.55rem 0.2rem 0.1rem;
+    font-weight: var(--font-weight-bold);
+    font-size: clamp(0.95rem, 1.35vw, 1.3rem);
+    line-height: 1.15;
+    text-align: left;
+  }
+  .snippet__tape {
+    position: absolute;
+    width: 5.4rem;
+    height: 1.6rem;
+    background: var(--ochre);
+    border: 2px solid var(--ink);
+    clip-path: polygon(0 0, 100% 0, 97% 20%, 100% 40%, 97% 60%, 100% 80%, 98% 100%, 0 100%, 3% 80%, 0 60%, 3% 40%, 0 20%);
+  }
+  .snippet__tape--top {
+    top: -0.75rem;
+    left: 50%;
+    translate: -50% 0;
+    rotate: -3deg;
+  }
+  .snippet__tape--corner {
+    top: -0.3rem;
+    left: -2rem;
+    rotate: -38deg;
+    background: var(--lilac);
+  }
+  .snippet:global(.snippet--held) .snippet__paper {
+    rotate: 0deg;
+    scale: 1.22;
+  }
+  @media (max-width: 860px) {
+    .scrapbook__board {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 1.6rem 0.9rem;
+      height: auto;
+    }
+    .snippet {
+      position: relative;
+      inset: auto;
+      width: auto;
+      align-self: center;
+      grid-column: span 3;
+    }
+    .snippet:nth-child(1), .snippet:nth-child(5), .snippet:nth-child(8), .snippet:nth-child(11) {
+      grid-column: span 6;
+    }
+    .snippet:nth-child(2) { grid-column: span 6; margin: 0.4rem 0 0 14%; }
+    .snippet:nth-child(4), .snippet:nth-child(7), .snippet:nth-child(10) { margin-top: 1.6rem; }
+    .snippet__caption { font-size: 1.02rem; }
+    .snippet:global(.snippet--held) .snippet__paper { scale: 1.06; }
+  }
+</style>

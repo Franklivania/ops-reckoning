@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../layouts/base-layout.astro';
+import SiteHeader from '../components/sections/site-header.astro';
+import Hero from '../components/sections/hero.astro';
+import Books from '../components/sections/books.astro';
+import BookReader from '../components/sections/book-reader.astro';
+import Cast from '../components/sections/cast.astro';
+import Scrapbook from '../components/sections/scrapbook.astro';
+import SignUp from '../components/sections/sign-up.astro';
+import SiteFooter from '../components/sections/site-footer.astro';
+import { volumes } from '../data/comic';
+---
+
+<BaseLayout
+  title="Ops Reckoning: this is not a drill"
+  description="A two-volume comic about the morning the sky fell in, and the people who ran towards it. Look inside, meet the cast and get the books."
+>
+  <a class="visually-hidden skip-link" href="#sign">Skip to sign-up</a>
+  <SiteHeader />
+  <main>
+    <Hero />
+    <Books />
+    <Cast />
+    <Scrapbook />
+    <SignUp />
+  </main>
+  <SiteFooter />
+  {volumes.map((v) => <BookReader volume={v} />)}
+</BaseLayout>
+
+<script>
+  import '../scripts/main';
+</script>

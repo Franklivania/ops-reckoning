@@ -1,0 +1,31 @@
+---
+/** A flat color panel with a ruled ink edge, like a frame on a comic page. */
+interface Props {
+  /** SVG polygon points in a 100 x 100 box */
+  points?: string;
+  fill?: string;
+  class?: string;
+}
+const { points = '0,0 100,0 100,100 0,100', fill = 'var(--paper)', class: name } = Astro.props;
+---
+
+<svg class:list={['ink-panel', name]} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+  <polygon points={points} vector-effect="non-scaling-stroke" style={`fill:${fill}`}></polygon>
+  <slot />
+</svg>
+
+<style is:global>
+  .ink-panel {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    overflow: visible;
+    stroke: var(--ink);
+    stroke-width: 5;
+    stroke-linejoin: miter;
+    pointer-events: none;
+  }
+</style>

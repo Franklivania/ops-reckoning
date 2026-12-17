@@ -1,0 +1,179 @@
+---
+import { Image } from 'astro:assets';
+import InkPanel from '../ui/ink-panel.astro';
+import ScribbleButton from '../ui/scribble-button.astro';
+import Scribble from '../ui/scribble.astro';
+import { volumes } from '../../data/comic';
+---
+
+<section class="books" id="books" aria-labelledby="books-title">
+  <InkPanel points="0,3 100,0 100,97 0,100" fill="var(--teal)" />
+  <h2 class="books__title" id="books-title" data-reveal>Two books. One very bad morning.</h2>
+
+  <div class="books__shelf">
+    {
+      volumes.map((v, i) => (
+        <article class:list={['book', `book--${v.id}`]} data-reveal>
+          <button class="book__object" type="button" data-open-reader={v.id} data-sfx={v.sfx} aria-label={`Flip through ${v.name}`}>
+            <Scribble class="book__shadow" seed={21 + i} strokes={46} slant={7} />
+            <span class="book__body">
+              <span class="book__pages" />
+              <span class="book__first">
+                <Image src={v.pages.find((p) => p.art)!.art!} alt="" width={460} />
+              </span>
+              <span class="book__cover">
+                <Image src={v.cover} alt="" widths={[420, 760]} sizes="(max-width: 860px) 70vw, 24vw" />
+              </span>
+            </span>
+          </button>
+          <div class="book__text">
+            <h3 class="book__name">{v.name}</h3>
+            <p class="book__subtitle">{v.title}</p>
+            <p>{v.pitch}</p>
+            <ScribbleButton data-open-reader={v.id} tone={i ? 'pod' : 'ochre'} sfx={v.sfx} seed={11 + i}>
+              Flip through it
+            </ScribbleButton>
+          </div>
+        </article>
+      ))
+    }
+  </div>
+  <p class="books__rating">For mature readers: war violence and strong language.</p>
+</section>
+
+<style>
+  .books {
+    position: relative;
+    isolation: isolate;
+    margin: -1.2rem 0.8rem 0;
+    padding: clamp(5rem, 10vw, 9rem) var(--page-gutter) clamp(4.5rem, 8vw, 7rem);
+    color: var(--paper);
+    --color-focus-ring: var(--paper);
+  }
+  .books__title {
+    max-width: 11em;
+    font-size: var(--text-3xl);
+  }
+  .books__shelf {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(2rem, 5vw, 5rem);
+    margin-top: clamp(2.5rem, 5vw, 4.5rem);
+  }
+  .book {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(1.5rem, 3vw, 3rem);
+  }
+  .book--two {
+    margin-top: clamp(0rem, 7vw, 7rem);
+  }
+  .book__object {
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    perspective: 1400px;
+    rotate: -4deg;
+    transition: rotate var(--duration-slow) var(--ease-enter);
+  }
+  .book--two .book__object {
+    rotate: 3deg;
+  }
+  .book :global(.book__shadow) {
+    z-index: -1;
+    top: 4%;
+    left: 7%;
+    width: 100%;
+    height: 100%;
+    --scribble-width: 3.4;
+  }
+  .book__body {
+    position: relative;
+    display: block;
+    aspect-ratio: 1226 / 1717;
+    transform-style: preserve-3d;
+  }
+  .book__pages,
+  .book__first,
+  .book__cover {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border: var(--stroke) solid var(--ink);
+    border-radius: 2px 5px 5px 2px;
+    background: var(--paper);
+  }
+  .book__pages {
+    translate: 7px 6px;
+    background: repeating-linear-gradient(90deg, var(--paper) 0 2px, #8d8890 2px 3px);
+  }
+  .book__first {
+    translate: 1px 1px;
+  }
+  .book__cover {
+    transform-origin: left center;
+    transition: transform 0.6s var(--ease-enter);
+    backface-visibility: visible;
+  }
+  .book__body img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  @media (hover: hover) {
+    .book__object:hover .book__cover {
+      transform: rotateY(-34deg);
+    }
+    .book__object:hover {
+      rotate: 0deg;
+    }
+  }
+  .book__object:focus-visible .book__cover {
+    transform: rotateY(-34deg);
+  }
+  .book__text {
+    display: grid;
+    justify-items: start;
+    gap: 0.7rem;
+  }
+  .book__text > :global(.scribble-button) {
+    margin-top: 1rem;
+  }
+  .book__name {
+    font-size: clamp(2rem, 3.4vw, 3.3rem);
+    line-height: 1;
+  }
+  .book__subtitle {
+    font-size: var(--text-lg);
+    font-weight: var(--font-weight-bold);
+    line-height: 1.2;
+  }
+  .books__rating {
+    margin-top: clamp(3rem, 5vw, 4.5rem);
+  }
+  @media (max-width: 1180px) {
+    .book {
+      grid-template-columns: 1fr;
+      align-content: start;
+    }
+    .book__object {
+      max-width: 24rem;
+    }
+  }
+  @media (max-width: 700px) {
+    .books__shelf {
+      grid-template-columns: 1fr;
+      gap: 4rem;
+    }
+    .book__object {
+      max-width: 72vw;
+    }
+    .book--two {
+      margin-top: 0;
+    }
+  }
+</style>

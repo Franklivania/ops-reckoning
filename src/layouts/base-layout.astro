@@ -1,0 +1,35 @@
+---
+import '../styles/global.css';
+import shout from '../assets/fonts/knewave-latin-400-normal.woff2?url';
+import title from '../assets/fonts/bungee-latin-400-normal.woff2?url';
+
+interface Props {
+  title: string;
+  description: string;
+}
+const props = Astro.props;
+const share = Astro.site ? new URL('/share.jpg', Astro.site).href : '/share.jpg';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{props.title}</title>
+    <meta name="description" content={props.description} />
+    <meta name="theme-color" content="#c3abdb" />
+    {Astro.site && <link rel="canonical" href={Astro.site.href} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={title} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={shout} as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={props.title} />
+    <meta property="og:description" content={props.description} />
+    <meta property="og:image" content={share} />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

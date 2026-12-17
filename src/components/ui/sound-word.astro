@@ -1,0 +1,13 @@
+---
+/** A sound effect drawn into the page. Letters grow along the word, as in Volume 1. */
+interface Props {
+  word: string;
+  grow?: number;
+  class?: string;
+}
+const { word, grow = 0.09, class: name } = Astro.props;
+---
+
+<span class:list={['sfx', 'sfx--static', name]} aria-hidden="true">
+  {[...word].map((c, i) => <span class="sfx__letter" style={`font-size:${(1 + i * grow).toFixed(2)}em`}>{c}</span>)}
+</span>

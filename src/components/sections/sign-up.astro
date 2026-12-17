@@ -1,0 +1,191 @@
+---
+import InkPanel from '../ui/ink-panel.astro';
+import Scribble from '../ui/scribble.astro';
+import ScribbleButton from '../ui/scribble-button.astro';
+import { speedLines } from '../../lib/scribble';
+
+// Only whether a link exists is used here. The links themselves stay out of the HTML.
+const opens = Boolean(import.meta.env.PUBLIC_READ_URL || import.meta.env.PUBLIC_DOWNLOAD_URL);
+const pitch = opens
+  ? 'Leave your name and email, and both volumes open up right here.'
+  : 'Leave your name and email. We’ll write the moment both volumes are out.';
+---
+
+<section class="sign-up" id="sign" aria-labelledby="sign-title">
+  <InkPanel points="0,2 100,0 100,100 0,100" fill="var(--red)" />
+  <svg class="sign-up__lines" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <path d={speedLines(9, 800, 450, 110, 560, 1500)}></path>
+  </svg>
+
+  <div class="sign-up__paper" data-reveal>
+    <Scribble class="sign-up__shadow" seed={51} strokes={64} slant={3} />
+    <div class="sign-up__sheet">
+      <div data-sign-form>
+        <h2 class="sign-up__title" id="sign-title">{opens ? 'Sign here. Read it tonight.' : 'Sign here. Be first in.'}</h2>
+        <p class="sign-up__pitch">{pitch}</p>
+
+        <form class="sign-up__form" id="sign-form" novalidate>
+          <div class="field">
+            <label class="field__label" for="name">Name</label>
+            <input class="field__input" id="name" name="name" type="text" autocomplete="name" required maxlength="80" />
+            <p class="field__error" id="name-error" hidden></p>
+          </div>
+          <div class="field">
+            <label class="field__label" for="email">Email</label>
+            <input class="field__input" id="email" name="email" type="email" inputmode="email" autocomplete="email" required maxlength="160" />
+            <p class="field__error" id="email-error" hidden></p>
+          </div>
+          <div class="field field--wide">
+            <label class="field__label" for="phone">WhatsApp number <span>(optional)</span></label>
+            <input class="field__input" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" />
+            <p class="field__error" id="phone-error" hidden></p>
+          </div>
+          <div class="sign-up__trap" aria-hidden="true">
+            <label for="website">Leave this empty</label>
+            <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+          <div class="sign-up__send">
+            <ScribbleButton type="submit" id="sign-submit" sfx="KPAM!!!" seed={52}>{opens ? 'Hand it over' : 'Put me on the list'}</ScribbleButton>
+            <p class="sign-up__small">We’ll only write to you about Ops Reckoning.</p>
+          </div>
+          <p class="sign-up__status" id="sign-status" role="status"></p>
+        </form>
+      </div>
+
+      <div class="sign-up__done" id="sign-done" tabindex="-1" hidden>
+        <h2 class="sign-up__title" data-done-title>You’re in.</h2>
+        <p class="sign-up__pitch" data-done-text></p>
+        <div class="sign-up__links" data-done-links hidden>
+          <ScribbleButton href="#sign" id="read-link" sfx="FWIP!" seed={53}>Read it now</ScribbleButton>
+          <ScribbleButton href="#sign" id="download-link" tone="ochre" sfx="THUNK!" seed={54}>Download the PDF</ScribbleButton>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .sign-up {
+    position: relative;
+    isolation: isolate;
+    margin: 0.8rem 0.8rem 0;
+    padding: clamp(6rem, 11vw, 10rem) var(--page-gutter) clamp(6rem, 10vw, 9rem);
+    scroll-margin-top: -2rem;
+  }
+  .sign-up__lines {
+    position: absolute;
+    inset: 2% 3px 3px;
+    z-index: -1;
+    width: calc(100% - 6px);
+    height: calc(98% - 3px);
+    max-width: none;
+    fill: var(--red-deep);
+  }
+  .sign-up__paper {
+    position: relative;
+    isolation: isolate;
+    width: min(100%, 50rem);
+    margin-inline: auto;
+    rotate: -1.2deg;
+  }
+  .sign-up__paper :global(.sign-up__shadow) {
+    z-index: -1;
+    top: 18px;
+    left: 18px;
+    width: 100%;
+    height: 100%;
+    --scribble-width: 3.4;
+  }
+  .sign-up__sheet {
+    padding: clamp(1.5rem, 5vw, 3.5rem);
+    border: var(--stroke-heavy) solid var(--ink);
+    border-radius: var(--edge-wobble);
+    background: var(--paper);
+  }
+  .sign-up__title {
+    font-size: clamp(2.3rem, 5.4vw, 4.3rem);
+  }
+  .sign-up__pitch {
+    margin-top: 0.9rem;
+    font-size: var(--text-lg);
+    line-height: 1.35;
+  }
+  .sign-up__form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.3rem 1.5rem;
+    margin-top: 1.8rem;
+  }
+  .field--wide {
+    grid-column: 1 / -1;
+  }
+  .field__label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-weight: var(--font-weight-bold);
+  }
+  .field__label span {
+    font-weight: var(--font-weight-medium);
+  }
+  .field__input {
+    width: 100%;
+    height: 3.5rem;
+    padding: 0 1rem;
+    border: var(--stroke) solid var(--ink);
+    border-radius: var(--edge-wobble);
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 1.15rem;
+  }
+  .field__input:focus-visible {
+    background: #f3ebfa;
+    outline-offset: 3px;
+  }
+  .field__input[aria-invalid='true'] {
+    border-color: var(--color-danger);
+  }
+  .field__error {
+    margin-top: 0.4rem;
+    color: var(--color-danger);
+    font-weight: var(--font-weight-bold);
+    line-height: 1.25;
+  }
+  .sign-up__trap {
+    position: absolute;
+    left: -200vw;
+  }
+  .sign-up__send {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.4rem 2rem;
+    margin-top: 0.6rem;
+  }
+  .sign-up__small {
+    flex: 1 1 14rem;
+  }
+  .sign-up__status {
+    grid-column: 1 / -1;
+    min-height: 1.5em;
+    font-weight: var(--font-weight-bold);
+  }
+  .sign-up__done {
+    outline: none;
+  }
+  .sign-up__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem 1.7rem;
+    margin-top: 2rem;
+    padding-bottom: 0.6rem;
+  }
+  @media (max-width: 640px) {
+    .sign-up__form {
+      grid-template-columns: 1fr;
+    }
+    .field--wide {
+      grid-column: auto;
+    }
+  }
+</style>
